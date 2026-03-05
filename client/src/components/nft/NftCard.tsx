@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "wouter";
-import { Hexagon } from "lucide-react";
+import { Hexagon, Tag, ShoppingCart } from "lucide-react";
 
 interface NftCardProps {
   nft: {
@@ -9,6 +9,7 @@ interface NftCardProps {
     price: string;
     imageUrl: string;
     ownerAddress: string;
+    isListed?: boolean;
   };
   index?: number;
 }
@@ -23,7 +24,22 @@ export function NftCard({ nft, index = 0 }: NftCardProps) {
       transition={{ duration: 0.5, delay: index * 0.1, ease: "easeOut" }}
     >
       <Link href={`/nft/${nft.id}`} className="block group">
-        <div className="bg-card rounded-2xl border border-white/5 overflow-hidden hover-elevate">
+        <div className="bg-card rounded-2xl border border-white/5 overflow-hidden hover-elevate relative">
+          {/* Status Badge */}
+          <div className="absolute top-3 right-3 z-10">
+            {nft.isListed ? (
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-500/20 backdrop-blur-md border border-green-500/30 text-green-400 text-xs font-semibold">
+                <ShoppingCart className="w-3.5 h-3.5" />
+                For Sale
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-500/20 backdrop-blur-md border border-orange-500/30 text-orange-400 text-xs font-semibold">
+                <Tag className="w-3.5 h-3.5" />
+                Not Listed
+              </span>
+            )}
+          </div>
+          
           <div className="relative aspect-square overflow-hidden bg-secondary/50">
             {/* Fallback pattern if image fails to load via CSS, but using img tag */}
             <img 
@@ -54,7 +70,7 @@ export function NftCard({ nft, index = 0 }: NftCardProps) {
                 <span>{nft.price} ETH</span>
               </div>
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Current Bid
+                {nft.isListed ? "Price" : "Value"}
               </span>
             </div>
           </div>

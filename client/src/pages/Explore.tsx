@@ -2,14 +2,17 @@ import { useState } from "react";
 import { useNfts } from "@/hooks/use-nfts";
 import { NftCard } from "@/components/nft/NftCard";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, Grid, List } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function Explore() {
   const [searchQuery, setSearchQuery] = useState("");
-  const { data: nfts, isLoading } = useNfts({ isListed: "true" });
+  const [showAll, setShowAll] = useState(false);
+  
+  // Fetch all NFTs when showAll is true, otherwise only listed ones
+  const { data: nfts, isLoading } = useNfts(showAll ? {} : { isListed: "true" });
 
-  const filteredNfts = nfts?.filter(nft => 
+  const filteredNfts = (nfts as any[] | undefined)?.filter((nft: any) => 
     nft.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     nft.ownerAddress.toLowerCase().includes(searchQuery.toLowerCase())
   ) || [];
@@ -41,6 +44,16 @@ export default function Explore() {
               className="w-full pl-11 pr-4 py-3 bg-card border border-white/10 rounded-xl text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
             />
           </div>
+          
+          {/* Toggle filter button */}
+          <button 
+            onClick={() => setShowAll(!showAll)}
+            className={`p-3 border rounded-xl hover:bg-white/5 transition-colors ${showAll ? 'bg-primary border-primary text-primary-foreground' : 'bg-card border-white/10 text-muted-foreground'}`}
+            title={showAll ? "Show only for sale" : "Show all NFTs"}
+          >
+            {showAll ? <List className="w-5 h-5" /> : <Grid className="w-5 h-5" />}
+          </button>
+          
           <button className="p-3 bg-card border border-white/10 rounded-xl hover:bg-white/5 transition-colors">
             <Filter className="w-5 h-5 text-muted-foreground" />
           </button>

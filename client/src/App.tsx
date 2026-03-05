@@ -12,9 +12,12 @@ import { Navbar } from "@/components/layout/Navbar";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import Explore from "@/pages/Explore";
-import Mint from "@/pages/Mint";
+import Buy from "@/pages/Buy";
+import Sell from "@/pages/Sell";
 import Profile from "@/pages/Profile";
+import PumpFunRedirect from "@/pages/PumpFunRedirect";
 import NftDetail from "@/pages/NftDetail";
+import WalletPage from "@/pages/Wallet";
 
 function Router() {
   return (
@@ -24,8 +27,11 @@ function Router() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/explore" component={Explore} />
-          <Route path="/mint" component={Mint} />
+          <Route path="/buy" component={Buy} />
+          <Route path="/sell" component={Sell} />
+          <Route path="/wallet" component={WalletPage} />
           <Route path="/profile" component={Profile} />
+          <Route path="/pump-fun" component={PumpFunRedirect} />
           <Route path="/nft/:id" component={NftDetail} />
           <Route component={NotFound} />
         </Switch>

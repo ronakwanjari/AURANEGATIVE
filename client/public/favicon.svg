@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B5CF6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#EC4899;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background Diamond Shape -->
+  <polygon points="50,5 95,50 50,95 5,50" fill="url(#gradient)" />
+  
+  <!-- Inner Diamond -->
+  <polygon points="50,20 80,50 50,80 20,50" fill="white" opacity="0.3" />
+  
+  <!-- Center Icon (simplified NFT/art symbol) -->
+  <circle cx="50" cy="50" r="12" fill="white" />
+</svg>

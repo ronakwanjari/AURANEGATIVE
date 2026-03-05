@@ -82,5 +82,27 @@ export async function registerRoutes(
     }
   });
 
+  app.post(api.nfts.listForSale.path, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const input = api.nfts.listForSale.input.parse(req.body);
+      const updatedNft = await storage.listNft(id, input.price);
+      if (!updatedNft) return res.status(404).json({ message: "NFT not found" });
+      res.json(updatedNft);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
+  app.post(api.nfts.delist.path, async (req, res) => {
+    const id = Number(req.params.id);
+    const updatedNft = await storage.delistNft(id);
+    if (!updatedNft) return res.status(404).json({ message: "NFT not found" });
+    res.json(updatedNft);
+  });
+
   return httpServer;
 }

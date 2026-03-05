@@ -88,6 +88,44 @@ export function useBuyNft(id: number) {
       }
       return parseWithLogging(api.nfts.buy.responses[200], await res.json(), "nfts.buy");
     },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: [api.nfts.list.path] });
+      queryClient.invalidateQueries({ queryKey: [api.nfts.get.path, variables.id] });
+    },
+  });
+}
+
+export function useListNft(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: ListNftInput) => {
+      const url = buildUrl(api.nfts.listForSale.path, { id });
+      const res = await fetch(url, {
+        method: api.nfts.listForSale.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to list NFT");
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.nfts.list.path] });
+      queryClient.invalidateQueries({ queryKey: [api.nfts.get.path, id] });
+    },
+  });
+}
+
+export function useDelistNft(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const url = buildUrl(api.nfts.delist.path, { id });
+      const res = await fetch(url, {
+        method: api.nfts.delist.method,
+      });
+      if (!res.ok) throw new Error("Failed to delist NFT");
+      return await res.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.nfts.list.path] });
       queryClient.invalidateQueries({ queryKey: [api.nfts.get.path, id] });

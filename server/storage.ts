@@ -7,6 +7,8 @@ export interface IStorage {
   getNft(id: number): Promise<Nft | undefined>;
   createNft(nft: InsertNft): Promise<Nft>;
   buyNft(id: number, newOwnerAddress: string): Promise<Nft | undefined>;
+  listNft(id: number, price: string): Promise<Nft | undefined>;
+  delistNft(id: number): Promise<Nft | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -28,6 +30,24 @@ export class DatabaseStorage implements IStorage {
     const [updatedNft] = await db
       .update(nfts)
       .set({ ownerAddress: newOwnerAddress, isListed: false })
+      .where(eq(nfts.id, id))
+      .returning();
+    return updatedNft;
+  }
+
+  async listNft(id: number, price: string): Promise<Nft | undefined> {
+    const [updatedNft] = await db
+      .update(nfts)
+      .set({ price, isListed: true })
+      .where(eq(nfts.id, id))
+      .returning();
+    return updatedNft;
+  }
+
+  async delistNft(id: number): Promise<Nft | undefined> {
+    const [updatedNft] = await db
+      .update(nfts)
+      .set({ isListed: false })
       .where(eq(nfts.id, id))
       .returning();
     return updatedNft;

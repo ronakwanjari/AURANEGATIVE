@@ -47,6 +47,24 @@ export const api = {
         404: errorSchemas.notFound,
       },
     },
+    listForSale: {
+      method: "POST" as const,
+      path: "/api/nfts/:id/list" as const,
+      input: z.object({ price: z.string() }),
+      responses: {
+        200: z.custom<typeof nfts.$inferSelect>(),
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+      },
+    },
+    delist: {
+      method: "POST" as const,
+      path: "/api/nfts/:id/delist" as const,
+      responses: {
+        200: z.custom<typeof nfts.$inferSelect>(),
+        404: errorSchemas.notFound,
+      },
+    },
   },
 };
 

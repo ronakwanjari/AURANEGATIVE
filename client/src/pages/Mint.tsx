@@ -26,11 +26,22 @@ export default function Mint() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
-  const { register, handleSubmit, formState: { errors, isSubmitting }, watch } = useForm<MintFormValues>({
+  const { register, handleSubmit, formState: { errors, isSubmitting }, watch, setValue } = useForm<MintFormValues>({
     resolver: zodResolver(mintFormSchema),
   });
 
   const watchImageUrl = watch("imageUrl");
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setValue("imageUrl", reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const onSubmit = async (data: MintFormValues) => {
     if (!address) {
@@ -103,12 +114,21 @@ export default function Mint() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">Image URL <span className="text-red-500">*</span></label>
-                <input
-                  {...register("imageUrl")}
-                  className="w-full px-4 py-3 bg-background border border-white/10 rounded-xl focus:outline-none focus:border-primary transition-colors placeholder:text-muted-foreground"
-                  placeholder="https://example.com/image.png"
-                />
+                <label className="block text-sm font-medium text-foreground mb-2">Upload File <span className="text-red-500">*</span></label>
+                <div className="relative group">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                  />
+                  <div className="w-full px-4 py-8 bg-background border-2 border-dashed border-white/10 rounded-xl flex flex-col items-center justify-center gap-2 group-hover:border-primary/50 transition-colors">
+                    <ImageIcon className="w-8 h-8 text-muted-foreground group-hover:text-primary transition-colors" />
+                    <span className="text-sm text-muted-foreground">Click to upload or drag and drop</span>
+                    <span className="text-xs text-muted-foreground/60">PNG, JPG, GIF up to 10MB</span>
+                  </div>
+                </div>
+                <input type="hidden" {...register("imageUrl")} />
                 {errors.imageUrl && <p className="text-red-400 text-xs mt-2">{errors.imageUrl.message}</p>}
               </div>
 

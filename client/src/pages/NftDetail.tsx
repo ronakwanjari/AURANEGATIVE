@@ -1,18 +1,23 @@
 import { useParams, Link } from "wouter";
-import { useNft, useBuyNft } from "@/hooks/use-nfts";
+import { useNft, useBuyNft, useListNft, useDelistNft } from "@/hooks/use-nfts";
 import { useWallet } from "@/hooks/use-wallet";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import { ArrowLeft, Clock, Activity, Tag, Hexagon, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Clock, Activity, Tag, Hexagon, ShieldCheck, ShoppingCart, XCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 export default function NftDetail() {
   const { id } = useParams();
   const nftId = parseInt(id || "0", 10);
   const { data: nft, isLoading, error } = useNft(nftId);
   const buyMutation = useBuyNft(nftId);
+  const listMutation = useListNft(nftId);
+  const delistMutation = useDelistNft(nftId);
   const { address, connect } = useWallet();
   const { toast } = useToast();
+  const [isListing, setIsListing] = useState(false);
+  const [listPrice, setListPrice] = useState("");
 
   if (isLoading) return <LoadingSpinner />;
   
@@ -46,6 +51,26 @@ export default function NftDetail() {
         description: err.message,
         variant: "destructive"
       });
+    }
+  };
+
+  const handleList = async () => {
+    if (!listPrice) return;
+    try {
+      await listMutation.mutateAsync({ price: listPrice });
+      setIsListing(false);
+      toast({ title: "Listed!", description: "NFT is now for sale." });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+  };
+
+  const handleDelist = async () => {
+    try {
+      await delistMutation.mutateAsync();
+      toast({ title: "Delisted", description: "NFT removed from sale." });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
     }
   };
 
@@ -115,8 +140,51 @@ export default function NftDetail() {
             </div>
 
             {isOwner ? (
-              <div className="w-full py-4 rounded-xl font-bold bg-secondary text-foreground text-center border border-white/10">
-                You own this item
+              <div className="space-y-4">
+                {nft.isListed ? (
+                  <button
+                    onClick={handleDelist}
+                    disabled={delistMutation.isPending}
+                    className="w-full py-4 rounded-xl font-bold bg-destructive text-destructive-foreground flex justify-center items-center gap-2"
+                  >
+                    <XCircle className="w-5 h-5" /> Stop Selling
+                  </button>
+                ) : (
+                  <div className="space-y-4">
+                    {isListing ? (
+                      <div className="space-y-2">
+                        <input
+                          type="text"
+                          value={listPrice}
+                          onChange={(e) => setListPrice(e.target.value)}
+                          placeholder="Price in ETH"
+                          className="w-full px-4 py-3 bg-background border border-white/10 rounded-xl"
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            onClick={handleList}
+                            className="flex-1 py-3 bg-primary text-primary-foreground rounded-xl font-bold"
+                          >
+                            Confirm Listing
+                          </button>
+                          <button
+                            onClick={() => setIsListing(false)}
+                            className="px-4 py-3 bg-secondary rounded-xl"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setIsListing(true)}
+                        className="w-full py-4 rounded-xl font-bold bg-primary text-primary-foreground flex justify-center items-center gap-2"
+                      >
+                        <Tag className="w-5 h-5" /> Sell NFT
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             ) : (
               <button
@@ -126,7 +194,7 @@ export default function NftDetail() {
               >
                 {buyMutation.isPending ? "Processing Transaction..." : (
                   <>
-                    <Tag className="w-5 h-5" /> Buy Now
+                    <ShoppingCart className="w-5 h-5" /> {nft.isListed ? "Buy Now" : "Not for Sale"}
                   </>
                 )}
               </button>

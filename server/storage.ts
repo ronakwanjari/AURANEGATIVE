@@ -1,38 +1,37 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import { nfts, type Nft, type InsertNft } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getNfts(): Promise<Nft[]>;
+  getNft(id: number): Promise<Nft | undefined>;
+  createNft(nft: InsertNft): Promise<Nft>;
+  buyNft(id: number, newOwnerAddress: string): Promise<Nft | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getNfts(): Promise<Nft[]> {
+    return await db.select().from(nfts).orderBy(desc(nfts.createdAt));
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getNft(id: number): Promise<Nft | undefined> {
+    const [nft] = await db.select().from(nfts).where(eq(nfts.id, id));
+    return nft;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async createNft(insertNft: InsertNft): Promise<Nft> {
+    const [nft] = await db.insert(nfts).values(insertNft).returning();
+    return nft;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async buyNft(id: number, newOwnerAddress: string): Promise<Nft | undefined> {
+    const [updatedNft] = await db
+      .update(nfts)
+      .set({ ownerAddress: newOwnerAddress, isListed: false })
+      .where(eq(nfts.id, id))
+      .returning();
+    return updatedNft;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
